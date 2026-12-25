@@ -344,6 +344,9 @@ window.addTask = addTask;
 window.toggleTask = toggleTask;
 window.addDecision = addDecision;
 window.render = render;
+window.addApproval = addApproval;
+window.approveRequest = approveRequest;
+window.rejectRequest = rejectRequest;
 
 // Import existing data once, then load the application.
 async function startEBLA() {
