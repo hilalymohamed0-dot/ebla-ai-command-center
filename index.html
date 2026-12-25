@@ -1,1 +1,305 @@
 
+!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#073d32">
+<title>EBLA AI | مركز القيادة</title>
+<style>
+:root{
+ --green:#073d32;--green2:#105b49;--gold:#c9a45c;
+ --bg:#f4f7f5;--white:#fff;--text:#19352d;
+ --muted:#81918a;--line:#e6ece8;
+}
+*{box-sizing:border-box}
+body{margin:0;font-family:Tahoma,Arial,sans-serif;background:var(--bg);color:var(--text)}
+button,input,textarea{font:inherit}
+.app{display:flex;min-height:100vh}
+.sidebar{width:245px;background:var(--green);color:white;padding:25px 16px;flex-shrink:0}
+.brand{display:flex;align-items:center;gap:12px;padding:5px 8px 25px;border-bottom:1px solid #ffffff20}
+.logo{width:43px;height:43px;border:1px solid var(--gold);border-radius:13px;display:grid;place-items:center;color:var(--gold);font-size:23px;font-weight:bold}
+.brand h2{margin:0;font-size:19px;letter-spacing:1px}
+.brand small{color:#b8cfc4;font-size:10px}
+.nav-title{font-size:11px;color:#91b5a6;margin:25px 10px 10px}
+.nav button{width:100%;border:0;background:transparent;color:#d4e5dc;padding:13px 12px;border-radius:9px;text-align:right;cursor:pointer;margin:3px 0}
+.nav button.active,.nav button:hover{background:#ffffff18;color:#fff}
+.nav button span{display:inline-block;width:28px;color:var(--gold)}
+.sidebar-foot{margin-top:35px;padding:15px 10px;border-top:1px solid #ffffff20;color:#b8cfc4;font-size:11px;line-height:2}
+.main{flex:1;min-width:0}
+.topbar{height:75px;background:white;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;padding:0 28px}
+.topbar h3{margin:0;font-size:17px}
+.user{display:flex;align-items:center;gap:10px;font-size:12px}
+.avatar{background:#e8f1ec;color:var(--green);width:38px;height:38px;border-radius:50%;display:grid;place-items:center;font-weight:bold}
+.content{padding:27px;max-width:1450px;margin:auto}
+.welcome{background:linear-gradient(115deg,#073d32,#17634d);border-radius:17px;padding:27px;color:white;position:relative;overflow:hidden}
+.welcome:after{content:"EBLA";position:absolute;left:25px;top:15px;font-size:75px;font-weight:bold;color:#ffffff0b}
+.welcome small{color:#c6ddce}
+.welcome h1{font-size:25px;margin:12px 0}
+.welcome p{font-size:13px;color:#d3e5dc;line-height:2}
+.gold{color:#e1c17d}
+.section-title{display:flex;align-items:center;justify-content:space-between;margin:27px 0 15px}
+.section-title h3{margin:0;font-size:16px}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
+.card{background:white;border:1px solid var(--line);border-radius:13px;padding:18px}
+.stat-label{font-size:12px;color:var(--muted)}
+.stat-number{font-size:27px;font-weight:bold;margin:13px 0 5px;color:var(--green)}
+.stat-icon{float:left;font-size:22px;color:var(--gold)}
+.stat-note{font-size:10px;color:var(--muted)}
+.departments{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+.dept{background:white;border:1px solid var(--line);border-radius:13px;padding:18px;cursor:pointer;transition:.2s}
+.dept:hover{border-color:var(--gold);transform:translateY(-2px)}
+.dept-icon{font-size:24px;margin-bottom:12px}
+.dept h4{margin:0 0 8px;font-size:14px}
+.dept p{font-size:11px;color:var(--muted);line-height:1.8;margin:0}
+.bottom-grid{display:grid;grid-template-columns:1.3fr 1fr;gap:15px;margin-top:18px}
+.task{display:flex;align-items:center;gap:10px;padding:13px 0;border-bottom:1px solid var(--line);font-size:12px}
+.task:last-child{border:0}
+.task input{accent-color:var(--green);width:17px;height:17px}
+.status{margin-right:auto;font-size:10px;color:#9a8050;background:#f8f1e4;padding:5px 8px;border-radius:20px}
+.btn{background:var(--green);color:white;border:0;border-radius:8px;padding:10px 15px;cursor:pointer;font-size:12px}
+.btn:hover{background:var(--green2)}
+.btn.gold-btn{background:var(--gold);color:#18382d}
+.page{display:none}
+.page.active{display:block}
+input,textarea{width:100%;padding:12px;border:1px solid var(--line);border-radius:8px;background:white;margin:7px 0 13px}
+label{font-size:12px;color:var(--muted)}
+.project-item{padding:15px;border-bottom:1px solid var(--line);font-size:13px}
+.empty{padding:25px;text-align:center;color:var(--muted);font-size:12px}
+.footer{text-align:center;color:#98a69f;font-size:10px;padding:30px}
+.mobile-menu{display:none}
+@media(max-width:850px){
+ .sidebar{width:205px}
+ .stats{grid-template-columns:repeat(2,1fr)}
+ .departments{grid-template-columns:repeat(2,1fr)}
+ .bottom-grid{grid-template-columns:1fr}
+}
+@media(max-width:600px){
+ .sidebar{display:none;position:fixed;z-index:5;right:0;top:0;bottom:0;width:250px}
+ .sidebar.open{display:block}
+ .mobile-menu{display:block;border:0;background:none;font-size:23px;cursor:pointer}
+ .topbar{padding:0 15px;height:65px}
+ .content{padding:15px}
+ .welcome{padding:22px 18px}
+ .welcome h1{font-size:20px}
+ .stats{gap:9px}
+ .card{padding:13px}
+ .stat-number{font-size:23px}
+ .departments{gap:9px}
+ .dept{padding:13px}
+ .dept h4{font-size:12px}
+}
+</style>
+</head>
+<body>
+<div class="app">
+<aside class="sidebar" id="sidebar">
+ <div class="brand">
+  <div class="logo">E</div>
+  <div><h2>EBLA AI</h2><small>COMMAND CENTER</small></div>
+ </div>
+ <div class="nav-title">مركز القيادة</div>
+ <nav class="nav">
+  <button class="active" onclick="showPage('home',this)"><span>⌂</span>الرئيسية</button>
+  <button onclick="showPage('projects',this)"><span>▦</span>المشاريع</button>
+  <button onclick="showPage('tasks',this)"><span>✓</span>المهام</button>
+  <button onclick="showPage('decisions',this)"><span>◈</span>القرارات</button>
+ </nav>
+ <div class="nav-title">الإدارات</div>
+ <nav class="nav">
+  <button onclick="department('CEO',this)"><span>♛</span>الإدارة التنفيذية</button>
+  <button onclick="department('CTO',this)"><span>⌘</span>التطوير التقني</button>
+  <button onclick="department('QA',this)"><span>◉</span>الجودة والاختبار</button>
+  <button onclick="department('Marketing',this)"><span>◇</span>التسويق والمبيعات</button>
+  <button onclick="department('Finance',this)"><span>＄</span>الإدارة المالية</button>
+  <button onclick="department('Strategy',this)"><span>✧</span>الاستراتيجية</button>
+ </nav>
+ <div class="sidebar-foot">المؤسس والمدير العام<br>محمد الهلالي<br>EBLA AI © 2026</div>
+</aside>
+
+<main class="main">
+<header class="topbar">
+ <div style="display:flex;align-items:center;gap:12px">
+  <button class="mobile-menu" onclick="document.getElementById('sidebar').classList.toggle('open')">☰</button>
+  <h3 id="pageTitle">لوحة القيادة الرئيسية</h3>
+ </div>
+ <div class="user"><div class="avatar">م</div><span>المؤسس والمدير</span></div>
+</header>
+
+<div class="content">
+<section class="page active" id="home">
+ <div class="welcome">
+  <small>INTELLIGENT BUSINESS COMMAND CENTER</small>
+  <h1>مرحباً بك في <span class="gold">EBLA AI</span></h1>
+  <p>منصة القيادة والإدارة الذكية لمشاريعك.<br>رؤيتنا: بناء أعمال أكثر ذكاءً وتنظيماً وانطلاقاً نحو المستقبل.</p>
+ </div>
+
+ <div class="section-title"><h3>نظرة عامة</h3></div>
+ <div class="stats">
+  <div class="card"><span class="stat-icon">▦</span><div class="stat-label">المشاريع</div><div class="stat-number" id="projectCount">0</div><div class="stat-note">المشاريع المسجلة</div></div>
+  <div class="card"><span class="stat-icon">✓</span><div class="stat-label">المهام</div><div class="stat-number" id="taskCount">0</div><div class="stat-note">إجمالي المهام</div></div>
+  <div class="card"><span class="stat-icon">◈</span><div class="stat-label">المهام المنجزة</div><div class="stat-number" id="doneCount">0</div><div class="stat-note">المهام المكتملة</div></div>
+  <div class="card"><span class="stat-icon">♛</span><div class="stat-label">الإدارات</div><div class="stat-number">6</div><div class="stat-note">إدارات المنصة</div></div>
+ </div>
+
+ <div class="section-title"><h3>الإدارات الرئيسية</h3></div>
+ <div class="departments">
+  <div class="dept" onclick="department('CEO')"><div class="dept-icon">♛</div><h4>الإدارة التنفيذية CEO</h4><p>القرارات، الرؤية، الأولويات ومتابعة الأداء.</p></div>
+  <div class="dept" onclick="department('CTO')"><div class="dept-icon">⌘</div><h4>التطوير التقني CTO</h4><p>البرمجة، البنية التقنية وتطوير المنتجات.</p></div>
+  <div class="dept" onclick="department('QA')"><div class="dept-icon">◉</div><h4>الجودة والاختبار QA</h4><p>اختبار الأنظمة، كشف الأخطاء وضمان الجودة.</p></div>
+  <div class="dept" onclick="department('Marketing')"><div class="dept-icon">◇</div><h4>التسويق والمبيعات</h4><p>العلامة التجارية، التسويق وخطط النمو.</p></div>
+  <div class="dept" onclick="department('Finance')"><div class="dept-icon">＄</div><h4>الإدارة المالية</h4><p>التكاليف والميزانيات والإيرادات.</p></div>
+  <div class="dept" onclick="department('Strategy')"><div class="dept-icon">✧</div><h4>الاستراتيجية</h4><p>التخطيط والتوسع ودراسة الفرص.</p></div>
+ </div>
+
+ <div class="bottom-grid">
+  <div class="card">
+   <div class="section-title" style="margin-top:0"><h3>آخر المهام</h3><button class="btn" onclick="showPage('tasks')">عرض الكل</button></div>
+   <div id="homeTasks" class="empty">لا توجد مهام بعد. ابدأ بإضافة أول مهمة.</div>
+  </div>
+  <div class="card">
+   <div class="section-title" style="margin-top:0"><h3>المشروع الرئيسي</h3></div>
+   <h3 style="color:var(--green)">EBLA | إيبلا</h3>
+   <p style="font-size:12px;color:var(--muted);line-height:2">نظام سوري متخصص في إدارة الصيدليات، يهدف إلى تطوير تجربة إدارة الصيدليات من سوريا إلى الأسواق العالمية.</p>
+   <span class="status">قيد التطوير</span>
+  </div>
+ </div>
+</section>
+
+<section class="page" id="projects">
+ <div class="section-title"><h3>إدارة المشاريع</h3><button class="btn gold-btn" onclick="document.getElementById('projectForm').style.display='block'">+ مشروع جديد</button></div>
+ <div class="card">
+  <div id="projectForm" style="display:none">
+   <label>اسم المشروع</label><input id="projectName" placeholder="اسم المشروع">
+   <label>وصف المشروع</label><textarea id="projectDesc" placeholder="اكتب وصفاً مختصراً"></textarea>
+   <button class="btn" onclick="addProject()">حفظ المشروع</button>
+   <button class="btn" style="background:#87948e" onclick="document.getElementById('projectForm').style.display='none'">إلغاء</button>
+  </div>
+  <div id="projectList" class="empty">لا توجد مشاريع مسجلة حالياً.</div>
+ </div>
+</section>
+
+<section class="page" id="tasks">
+ <div class="section-title"><h3>إدارة المهام</h3><button class="btn gold-btn" onclick="document.getElementById('taskForm').style.display='block'">+ مهمة جديدة</button></div>
+ <div class="card">
+  <div id="taskForm" style="display:none">
+   <label>عنوان المهمة</label><input id="taskName" placeholder="عنوان المهمة">
+   <label>القسم المسؤول</label>
+   <input id="taskDept" placeholder="مثلاً: CTO أو QA">
+   <button class="btn" onclick="addTask()">إضافة المهمة</button>
+   <button class="btn" style="background:#87948e" onclick="document.getElementById('taskForm').style.display='none'">إلغاء</button>
+  </div>
+  <div id="taskList" class="empty">لا توجد مهام حالياً.</div>
+ </div>
+</section>
+
+<section class="page" id="decisions">
+ <div class="section-title"><h3>سجل القرارات الإدارية</h3></div>
+ <div class="card">
+  <label>القرار</label><textarea id="decisionText" placeholder="اكتب القرار الإداري الذي تريد توثيقه"></textarea>
+  <button class="btn" onclick="addDecision()">توثيق القرار</button>
+  <div id="decisionList" style="margin-top:15px" class="empty">لا توجد قرارات موثقة.</div>
+ </div>
+</section>
+
+<section class="page" id="departmentPage">
+ <div class="welcome">
+  <small>EBLA AI / DEPARTMENT</small>
+  <h1 id="deptTitle">الإدارة</h1>
+  <p id="deptDesc">إدارة ومتابعة الأعمال.</p>
+ </div>
+ <div class="card" style="margin-top:18px">
+  <h3>مسؤوليات الإدارة</h3>
+  <p id="deptDetails" style="font-size:13px;line-height:2;color:var(--muted)"></p>
+  <p style="font-size:12px;color:#a27e3d">هذه الإدارة حالياً مساحة تنظيمية. سيتم تطوير أدواتها وربطها بمحرك الذكاء الاصطناعي في المراحل التالية.</p>
+ </div>
+</section>
+<div class="footer">EBLA AI — Intelligent Business Command Center<br>Built for a smarter future.</div>
+</div>
+</main>
+</div>
+
+<script>
+const getData=(key)=>JSON.parse(localStorage.getItem('ebla_'+key)||'[]');
+const saveData=(key,data)=>localStorage.setItem('ebla_'+key,JSON.stringify(data));
+
+function showPage(id,btn){
+ document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+ document.getElementById(id).classList.add('active');
+ document.querySelectorAll('.nav button').forEach(b=>b.classList.remove('active'));
+ if(btn)btn.classList.add('active');
+ const titles={home:'لوحة القيادة الرئيسية',projects:'إدارة المشاريع',tasks:'إدارة المهام',decisions:'سجل القرارات',departmentPage:'الإدارات'};
+ document.getElementById('pageTitle').textContent=titles[id]||id;
+ document.getElementById('sidebar').classList.remove('open');
+ render();
+}
+function department(name,btn){
+ const info={
+ CEO:['الإدارة التنفيذية CEO','قيادة المؤسسة ومتابعة تنفيذ الرؤية والأهداف.','تحديد الأولويات، اعتماد القرارات، متابعة الأداء وتوزيع المسؤوليات.'],
+ CTO:['التطوير التقني CTO','الإشراف على المنتجات والأنظمة التقنية.','تطوير البرمجيات، مراجعة الأكواد، البنية التقنية وإدارة الإصدارات.'],
+ QA:['الجودة والاختبار QA','ضمان جودة المنتجات قبل اعتمادها.','اختبار الوظائف، توثيق الأخطاء، إعادة الاختبار والتحقق من الأمان.'],
+ Marketing:['التسويق والمبيعات','بناء العلامة التجارية وتحقيق النمو.','خطط التسويق، المحتوى، العملاء، المبيعات وتحليل السوق.'],
+ Finance:['الإدارة المالية','إدارة الموارد والتكاليف.','الميزانيات، المصاريف، الإيرادات والتقارير المالية.'],
+ Strategy:['الاستراتيجية','رسم مسار النمو والتوسع.','دراسة الفرص، التخطيط طويل الأمد وتحليل المخاطر.']
+ };
+ const x=info[name];
+ document.getElementById('deptTitle').textContent=x[0];
+ document.getElementById('deptDesc').textContent=x[1];
+ document.getElementById('deptDetails').textContent=x[2];
+ showPage('departmentPage',btn);
+}
+function addProject(){
+ const name=document.getElementById('projectName').value.trim();
+ const desc=document.getElementById('projectDesc').value.trim();
+ if(!name)return alert('اكتب اسم المشروع');
+ const data=getData('projects');
+ data.push({name,desc,date:new Date().toLocaleDateString('ar')});
+ saveData('projects',data);
+ document.getElementById('projectName').value='';
+ document.getElementById('projectDesc').value='';
+ document.getElementById('projectForm').style.display='none';
+ render();
+}
+function addTask(){
+ const name=document.getElementById('taskName').value.trim();
+ const dept=document.getElementById('taskDept').value.trim();
+ if(!name)return alert('اكتب عنوان المهمة');
+ const data=getData('tasks');
+ data.push({name,dept,done:false});
+ saveData('tasks',data);
+ document.getElementById('taskName').value='';
+ document.getElementById('taskDept').value='';
+ document.getElementById('taskForm').style.display='none';
+ render();
+}
+function toggleTask(i){
+ const data=getData('tasks');data[i].done=!data[i].done;
+ saveData('tasks',data);render();
+}
+function addDecision(){
+ const text=document.getElementById('decisionText').value.trim();
+ if(!text)return alert('اكتب القرار أولاً');
+ const data=getData('decisions');
+ data.unshift({text,date:new Date().toLocaleString('ar')});
+ saveData('decisions',data);
+ document.getElementById('decisionText').value='';
+ render();
+}
+function render(){
+ const projects=getData('projects'),tasks=getData('tasks'),decisions=getData('decisions');
+ document.getElementById('projectCount').textContent=projects.length;
+ document.getElementById('taskCount').textContent=tasks.length;
+ document.getElementById('doneCount').textContent=tasks.filter(t=>t.done).length;
+ document.getElementById('projectList').innerHTML=projects.length?projects.map(p=>`<div class="project-item"><b>${escapeHTML(p.name)}</b><p style="color:#81918a">${escapeHTML(p.desc||'بدون وصف')}</p><small>${escapeHTML(p.date)}</small></div>`).join(''):'<div class="empty">لا توجد مشاريع مسجلة حالياً.</div>';
+ const taskHTML=tasks.length?tasks.map((t,i)=>`<div class="task"><input type="checkbox" ${t.done?'checked':''} onchange="toggleTask(${i})"><span style="${t.done?'text-decoration:line-through;color:#9aa':' '}">${escapeHTML(t.name)}</span><span class="status">${escapeHTML(t.dept||'عام')}</span></div>`).join(''):'<div class="empty">لا توجد مهام حالياً.</div>';
+ document.getElementById('taskList').innerHTML=taskHTML;
+ document.getElementById('homeTasks').innerHTML=tasks.length?tasks.slice(-4).reverse().map(t=>`<div class="task"><span>${t.done?'✓':'○'}</span>${escapeHTML(t.name)}<span class="status">${t.done?'منجزة':'مفتوحة'}</span></div>`).join(''):'<div class="empty">لا توجد مهام بعد.</div>';
+ document.getElementById('decisionList').innerHTML=decisions.length?decisions.map(d=>`<div class="project-item">${escapeHTML(d.text)}<p><small>${escapeHTML(d.date)}</small></p></div>`).join(''):'<div class="empty">لا توجد قرارات موثقة.</div>';
+}
+function escapeHTML(s){
+ return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+}
+render();
+</script>
+</body>
+</html>
