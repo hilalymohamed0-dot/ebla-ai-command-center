@@ -4,7 +4,11 @@ import {
   saveRecord,
   migrateLegacyData
 } from "./ebla-db.js";
-
+import {
+  createApprovalRequest,
+  decideApproval,
+  listApprovalRequests
+} from "./ebla-approvals.js";
 // EBLA AI — Main Application Controller
 
 const getData = (key) => getAll(key);
