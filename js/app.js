@@ -319,7 +319,7 @@ async function renderApprovals() {
           </div>
         `).join("")
         : '<div class="empty">لا توجد قرارات موثقة.</div>';
-
+await renderApprovals();
   } catch (error) {
     console.error("EBLA render error:", error);
     alert("حدث خطأ أثناء تحميل البيانات المحلية.");
