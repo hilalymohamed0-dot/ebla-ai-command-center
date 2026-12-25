@@ -202,7 +202,27 @@ label{font-size:12px;color:var(--muted)}
   <div id="decisionList" style="margin-top:15px" class="empty">لا توجد قرارات موثقة.</div>
  </div>
 </section>
+<section class="page" id="approvals">
+  <div class="section-title">
+    <h3>طلبات الموافقة</h3>
+  </div>
 
+  <div class="card">
+    <label>عنوان الطلب</label>
+    <input id="approvalTitle" placeholder="اكتب عنوان الطلب">
+
+    <label>تفاصيل الطلب</label>
+    <textarea id="approvalDescription" placeholder="اشرح الإجراء المقترح"></textarea>
+
+    <button class="btn" onclick="addApproval()">
+      إرسال للموافقة
+    </button>
+
+    <div id="approvalList" style="margin-top:15px">
+      <div class="empty">لا توجد طلبات موافقة حالياً.</div>
+    </div>
+  </div>
+</section>
 <section class="page" id="departmentPage">
  <div class="welcome">
   <small>EBLA AI / DEPARTMENT</small>
