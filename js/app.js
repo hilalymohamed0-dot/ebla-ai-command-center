@@ -4,21 +4,32 @@ import {
   saveRecord,
   migrateLegacyData
 } from "./ebla-db.js";
+
 import {
   createApprovalRequest,
   decideApproval,
   listApprovalRequests
 } from "./ebla-approvals.js";
+
+// =====================================
 // EBLA AI — Main Application Controller
+// =====================================
 
 const getData = (key) => getAll(key);
+
+// =====================================
+// Navigation
+// =====================================
 
 function showPage(id, btn) {
   document.querySelectorAll(".page").forEach(p =>
     p.classList.remove("active")
   );
 
-  document.getElementById(id).classList.add("active");
+  const page = document.getElementById(id);
+  if (!page) return;
+
+  page.classList.add("active");
 
   document.querySelectorAll(".nav button").forEach(b =>
     b.classList.remove("active")
@@ -31,6 +42,7 @@ function showPage(id, btn) {
     projects: "إدارة المشاريع",
     tasks: "إدارة المهام",
     decisions: "سجل القرارات",
+    approvals: "الموافقات",
     departmentPage: "الإدارات"
   };
 
@@ -41,6 +53,10 @@ function showPage(id, btn) {
 
   render();
 }
+
+// =====================================
+// Departments
+// =====================================
 
 function department(name, btn) {
   const info = {
@@ -86,6 +102,10 @@ function department(name, btn) {
   showPage("departmentPage", btn);
 }
 
+// =====================================
+// Projects
+// =====================================
+
 async function addProject() {
   const name = document.getElementById("projectName").value.trim();
   const desc = document.getElementById("projectDesc").value.trim();
@@ -108,6 +128,10 @@ async function addProject() {
     alert("تعذر حفظ المشروع: " + error.message);
   }
 }
+
+// =====================================
+// Tasks
+// =====================================
 
 async function addTask() {
   const name = document.getElementById("taskName").value.trim();
@@ -150,6 +174,10 @@ async function toggleTask(id) {
   }
 }
 
+// =====================================
+// Decisions
+// =====================================
+
 async function addDecision() {
   const text = document.getElementById("decisionText").value.trim();
 
@@ -169,14 +197,20 @@ async function addDecision() {
   }
 }
 
-async function render() {
-  // EBLA AI — Approval Management
+// =====================================
+// Approvals — Request Management
+// =====================================
 
 async function addApproval() {
-  const title = document.getElementById("approvalTitle").value.trim();
-  const description = document.getElementById("approvalDescription").value.trim();
+  const title =
+    document.getElementById("approvalTitle").value.trim();
 
-  if (!title) return alert("اكتب عنوان الطلب أولاً");
+  const description =
+    document.getElementById("approvalDescription").value.trim();
+
+  if (!title) {
+    return alert("اكتب عنوان الطلب أولاً");
+  }
 
   try {
     await createApprovalRequest({
@@ -189,6 +223,7 @@ async function addApproval() {
     document.getElementById("approvalDescription").value = "";
 
     await render();
+
     alert("تم إرسال الطلب وبانتظار موافقتك.");
   } catch (error) {
     alert("تعذر إنشاء الطلب: " + error.message);
@@ -200,7 +235,9 @@ async function approveRequest(id) {
 
   try {
     await decideApproval(id, "approved");
+
     await render();
+
     alert("تم تسجيل الموافقة. لم يتم تنفيذ الإجراء.");
   } catch (error) {
     alert("تعذر تسجيل الموافقة: " + error.message);
@@ -212,7 +249,9 @@ async function rejectRequest(id) {
 
   try {
     await decideApproval(id, "rejected");
+
     await render();
+
     alert("تم تسجيل رفض الطلب.");
   } catch (error) {
     alert("تعذر رفض الطلب: " + error.message);
@@ -220,35 +259,75 @@ async function rejectRequest(id) {
 }
 
 async function renderApprovals() {
-  const requests = await listApprovalRequests();
-
   const container = document.getElementById("approvalList");
 
   if (!container) return;
 
-  container.innerHTML = requests.length
-    ? requests.map(request => `
-      <div class="project-item">
-        <b>${escapeHTML(request.title)}</b>
-        <p>${escapeHTML(request.description || "")}</p>
-        <p>الحالة: ${request.status === "pending"
-          ? "بانتظار الموافقة"
-          : request.status === "approved"
-            ? "تمت الموافقة"
-            : "مرفوض"}</p>
+  try {
+    const requests = await listApprovalRequests();
 
-        ${request.status === "pending" ? `
-          <button class="btn" onclick="approveRequest('${escapeHTML(request.id)}')">
-            موافقة
-          </button>
-          <button class="btn" onclick="rejectRequest('${escapeHTML(request.id)}')">
-            رفض
-          </button>
-        ` : ""}
-      </div>
-    `).join("")
-    : '<div class="empty">لا توجد طلبات موافقة حالياً.</div>';
+    if (!requests.length) {
+      container.innerHTML =
+        '<div class="empty">لا توجد طلبات موافقة حالياً.</div>';
+      return;
+    }
+
+    container.innerHTML = requests.map(request => {
+      const statusText = {
+        pending: "بانتظار الموافقة",
+        approved: "تمت الموافقة",
+        rejected: "مرفوض"
+      };
+
+      return `
+        <div class="project-item">
+          <b>${escapeHTML(request.title)}</b>
+
+          <p style="color:#81918a">
+            ${escapeHTML(request.description || "بدون تفاصيل")}
+          </p>
+
+          <p>
+            الحالة:
+            <span class="status">
+              ${statusText[request.status] || "غير معروف"}
+            </span>
+          </p>
+
+          ${request.status === "pending" ? `
+            <button class="btn"
+              onclick="approveRequest('${escapeHTML(request.id)}')">
+              موافقة
+            </button>
+
+            <button class="btn"
+              onclick="rejectRequest('${escapeHTML(request.id)}')">
+              رفض
+            </button>
+          ` : ""}
+
+          <p>
+            <small>
+              ${escapeHTML(request.createdAt || "")}
+            </small>
+          </p>
+        </div>
+      `;
+    }).join("");
+
+  } catch (error) {
+    console.error("Approval loading error:", error);
+
+    container.innerHTML =
+      '<div class="empty">تعذر تحميل طلبات الموافقة.</div>';
+  }
 }
+
+// =====================================
+// Render All Application Data
+// =====================================
+
+async function render() {
   try {
     const [projects, tasks, decisions] = await Promise.all([
       getData("projects"),
@@ -285,11 +364,13 @@ async function renderApprovals() {
             <input type="checkbox"
               ${t.done ? "checked" : ""}
               onchange="toggleTask('${escapeHTML(t.id)}')">
+
             <span style="${
               t.done
                 ? "text-decoration:line-through;color:#9aa"
                 : ""
             }">${escapeHTML(t.name)}</span>
+
             <span class="status">
               ${escapeHTML(t.dept || "عام")}
             </span>
@@ -319,12 +400,18 @@ async function renderApprovals() {
           </div>
         `).join("")
         : '<div class="empty">لا توجد قرارات موثقة.</div>';
-await renderApprovals();
+
+    await renderApprovals();
+
   } catch (error) {
     console.error("EBLA render error:", error);
     alert("حدث خطأ أثناء تحميل البيانات المحلية.");
   }
 }
+
+// =====================================
+// Security Helper
+// =====================================
 
 function escapeHTML(value) {
   return String(value ?? "").replace(/[&<>"']/g, c => ({
@@ -336,27 +423,40 @@ function escapeHTML(value) {
   }[c]));
 }
 
-// Keep functions available to the existing HTML buttons.
+// =====================================
+// Connect HTML Buttons
+// =====================================
+
 window.showPage = showPage;
 window.department = department;
 window.addProject = addProject;
 window.addTask = addTask;
 window.toggleTask = toggleTask;
 window.addDecision = addDecision;
-window.render = render;
+
 window.addApproval = addApproval;
 window.approveRequest = approveRequest;
 window.rejectRequest = rejectRequest;
 
-// Import existing data once, then load the application.
+window.render = render;
+
+// =====================================
+// Start EBLA AI
+// =====================================
+
 async function startEBLA() {
   try {
     await migrateLegacyData();
+
     await render();
-    console.log("EBLA AI started with local database.");
+
+    console.log("EBLA AI started successfully.");
   } catch (error) {
     console.error("EBLA startup error:", error);
-    alert("تعذر تشغيل قاعدة البيانات المحلية: " + error.message);
+
+    alert(
+      "تعذر تشغيل قاعدة البيانات المحلية: " + error.message
+    );
   }
 }
 
