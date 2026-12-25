@@ -170,6 +170,85 @@ async function addDecision() {
 }
 
 async function render() {
+  // EBLA AI — Approval Management
+
+async function addApproval() {
+  const title = document.getElementById("approvalTitle").value.trim();
+  const description = document.getElementById("approvalDescription").value.trim();
+
+  if (!title) return alert("اكتب عنوان الطلب أولاً");
+
+  try {
+    await createApprovalRequest({
+      title,
+      description,
+      actionType: "general"
+    });
+
+    document.getElementById("approvalTitle").value = "";
+    document.getElementById("approvalDescription").value = "";
+
+    await render();
+    alert("تم إرسال الطلب وبانتظار موافقتك.");
+  } catch (error) {
+    alert("تعذر إنشاء الطلب: " + error.message);
+  }
+}
+
+async function approveRequest(id) {
+  if (!confirm("هل توافق على هذا الطلب؟")) return;
+
+  try {
+    await decideApproval(id, "approved");
+    await render();
+    alert("تم تسجيل الموافقة. لم يتم تنفيذ الإجراء.");
+  } catch (error) {
+    alert("تعذر تسجيل الموافقة: " + error.message);
+  }
+}
+
+async function rejectRequest(id) {
+  if (!confirm("هل تريد رفض هذا الطلب؟")) return;
+
+  try {
+    await decideApproval(id, "rejected");
+    await render();
+    alert("تم تسجيل رفض الطلب.");
+  } catch (error) {
+    alert("تعذر رفض الطلب: " + error.message);
+  }
+}
+
+async function renderApprovals() {
+  const requests = await listApprovalRequests();
+
+  const container = document.getElementById("approvalList");
+
+  if (!container) return;
+
+  container.innerHTML = requests.length
+    ? requests.map(request => `
+      <div class="project-item">
+        <b>${escapeHTML(request.title)}</b>
+        <p>${escapeHTML(request.description || "")}</p>
+        <p>الحالة: ${request.status === "pending"
+          ? "بانتظار الموافقة"
+          : request.status === "approved"
+            ? "تمت الموافقة"
+            : "مرفوض"}</p>
+
+        ${request.status === "pending" ? `
+          <button class="btn" onclick="approveRequest('${escapeHTML(request.id)}')">
+            موافقة
+          </button>
+          <button class="btn" onclick="rejectRequest('${escapeHTML(request.id)}')">
+            رفض
+          </button>
+        ` : ""}
+      </div>
+    `).join("")
+    : '<div class="empty">لا توجد طلبات موافقة حالياً.</div>';
+}
   try {
     const [projects, tasks, decisions] = await Promise.all([
       getData("projects"),
