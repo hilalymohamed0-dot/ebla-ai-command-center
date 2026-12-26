@@ -14,6 +14,9 @@ import {
 import {
   logAuditEvent
 } from "./ebla-audit.js";
+import {
+  listAuditEvents
+} from "./ebla-audit.js";
 
 // =====================================
 // EBLA AI — Main Application Controller
