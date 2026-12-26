@@ -391,7 +391,44 @@ async function renderApprovals() {
       '<div class="empty">تعذر تحميل طلبات الموافقة.</div>';
   }
 }
+async function renderAudit() {
+  const container = document.getElementById("auditList");
+  if (!container) return;
 
+  try {
+    const events = await listAuditEvents();
+
+    if (!events.length) {
+      container.innerHTML =
+        '<div class="empty">لا توجد عمليات مسجلة حتى الآن.</div>';
+      return;
+    }
+
+    const labels = {
+      project_created: "إنشاء مشروع",
+      task_created: "إنشاء مهمة",
+      task_completed: "إنجاز مهمة",
+      task_reopened: "إعادة فتح مهمة",
+      decision_created: "تسجيل قرار",
+      approval_requested: "طلب موافقة",
+      approval_approved: "الموافقة على طلب",
+      approval_rejected: "رفض طلب"
+    };
+
+    container.innerHTML = events.map(event => `
+      <div class="project-item">
+        <b>${escapeHTML(labels[event.action] || event.action)}</b>
+        <p>${escapeHTML(event.description || "")}</p>
+        <small>${escapeHTML(new Date(event.createdAt).toLocaleString("ar"))}</small>
+      </div>
+    `).join("");
+
+  } catch (error) {
+    console.error("Audit loading error:", error);
+    container.innerHTML =
+      '<div class="empty">تعذر تحميل سجل التدقيق.</div>';
+  }
+}
 // =====================================
 // Render All Application Data
 // =====================================
