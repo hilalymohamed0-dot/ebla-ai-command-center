@@ -11,11 +11,24 @@ import {
   listApprovalRequests
 } from "./ebla-approvals.js";
 
+import {
+  logAuditEvent
+} from "./ebla-audit.js";
+
 // =====================================
 // EBLA AI — Main Application Controller
 // =====================================
 
 const getData = (key) => getAll(key);
+
+// تسجيل العمليات دون تعطيل العملية الأصلية عند فشل السجل
+async function recordAudit(entry) {
+  try {
+    await logAuditEvent(entry);
+  } catch (error) {
+    console.error("Audit logging error:", error);
+  }
+}
 
 // =====================================
 // Navigation
@@ -113,10 +126,17 @@ async function addProject() {
   if (!name) return alert("اكتب اسم المشروع");
 
   try {
-    await saveRecord("projects", {
+    const project = await saveRecord("projects", {
       name,
       desc,
       date: new Date().toLocaleDateString("ar")
+    });
+
+    await recordAudit({
+      action: "project_created",
+      category: "projects",
+      description: "إنشاء مشروع: " + name,
+      entityId: project.id
     });
 
     document.getElementById("projectName").value = "";
@@ -140,10 +160,17 @@ async function addTask() {
   if (!name) return alert("اكتب عنوان المهمة");
 
   try {
-    await saveRecord("tasks", {
+    const task = await saveRecord("tasks", {
       name,
       dept,
       done: false
+    });
+
+    await recordAudit({
+      action: "task_created",
+      category: "tasks",
+      description: "إنشاء مهمة: " + name,
+      entityId: task.id
     });
 
     document.getElementById("taskName").value = "";
@@ -163,9 +190,20 @@ async function toggleTask(id) {
 
     if (!task) return;
 
-    await saveRecord("tasks", {
+    const updatedTask = await saveRecord("tasks", {
       ...task,
       done: !task.done
+    });
+
+    await recordAudit({
+      action: updatedTask.done
+        ? "task_completed"
+        : "task_reopened",
+      category: "tasks",
+      description: updatedTask.done
+        ? "إنجاز المهمة: " + task.name
+        : "إعادة فتح المهمة: " + task.name,
+      entityId: task.id
     });
 
     await render();
@@ -184,9 +222,16 @@ async function addDecision() {
   if (!text) return alert("اكتب القرار أولاً");
 
   try {
-    await saveRecord("decisions", {
+    const decision = await saveRecord("decisions", {
       text,
       date: new Date().toLocaleString("ar")
+    });
+
+    await recordAudit({
+      action: "decision_created",
+      category: "decisions",
+      description: "تسجيل قرار: " + text,
+      entityId: decision.id
     });
 
     document.getElementById("decisionText").value = "";
@@ -198,7 +243,7 @@ async function addDecision() {
 }
 
 // =====================================
-// Approvals — Request Management
+// Approvals
 // =====================================
 
 async function addApproval() {
@@ -213,10 +258,17 @@ async function addApproval() {
   }
 
   try {
-    await createApprovalRequest({
+    const request = await createApprovalRequest({
       title,
       description,
       actionType: "general"
+    });
+
+    await recordAudit({
+      action: "approval_requested",
+      category: "approvals",
+      description: "إنشاء طلب موافقة: " + title,
+      entityId: request.id
     });
 
     document.getElementById("approvalTitle").value = "";
@@ -236,6 +288,13 @@ async function approveRequest(id) {
   try {
     await decideApproval(id, "approved");
 
+    await recordAudit({
+      action: "approval_approved",
+      category: "approvals",
+      description: "تمت الموافقة على طلب",
+      entityId: id
+    });
+
     await render();
 
     alert("تم تسجيل الموافقة. لم يتم تنفيذ الإجراء.");
@@ -249,6 +308,13 @@ async function rejectRequest(id) {
 
   try {
     await decideApproval(id, "rejected");
+
+    await recordAudit({
+      action: "approval_rejected",
+      category: "approvals",
+      description: "تم رفض طلب",
+      entityId: id
+    });
 
     await render();
 
@@ -447,7 +513,6 @@ window.render = render;
 async function startEBLA() {
   try {
     await migrateLegacyData();
-
     await render();
 
     console.log("EBLA AI started successfully.");
