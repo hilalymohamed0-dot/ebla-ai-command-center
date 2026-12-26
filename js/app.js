@@ -508,7 +508,7 @@ async function render() {
         : '<div class="empty">لا توجد قرارات موثقة.</div>';
 
     await renderApprovals();
-
+await renderAudit();
   } catch (error) {
     console.error("EBLA render error:", error);
     alert("حدث خطأ أثناء تحميل البيانات المحلية.");
